@@ -1,0 +1,73 @@
+# SIMULATED / FICTIONAL sample authentication log for the security-log-monitor
+# portfolio project. All users are invented and all IP addresses are from the
+# RFC 5737 documentation ranges (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24),
+# which are reserved for examples and are not routable. No real credentials,
+# hosts, or people are represented.
+#
+# Format: <ISO-8601 UTC timestamp> user=<name> ip=<address> result=<success|failure> service=<name>
+# Contains normal daytime traffic plus three simulated attack patterns:
+# password spraying, a brute-force burst, and an off-hours success after failures.
+
+2026-12-18T08:03:11Z user=alice.morgan ip=198.51.100.24 result=success service=ssh
+2026-12-18T08:17:44Z user=ben.okafor ip=198.51.100.31 result=success service=vpn
+2026-12-18T08:42:09Z user=carla.diaz ip=192.0.2.18 result=success service=web
+2026-12-18T09:05:37Z user=david.kim ip=198.51.100.42 result=failure service=ssh
+2026-12-18T09:06:02Z user=david.kim ip=198.51.100.42 result=success service=ssh
+2026-12-18T09:31:55Z user=emma.wilson ip=192.0.2.27 result=success service=vpn
+2026-12-18T10:12:20Z user=frank.haddad ip=198.51.100.55 result=success service=web
+2026-12-18T10:48:13Z user=grace.liu ip=192.0.2.33 result=success service=ssh
+2026-12-18T11:02:41Z user=henry.ford ip=198.51.100.61 result=failure service=web
+2026-12-18T11:03:05Z user=henry.ford ip=198.51.100.61 result=success service=web
+2026-12-18T11:20:05Z user=alice.morgan ip=203.0.113.78 result=failure service=vpn
+2026-12-18T11:20:43Z user=alice.morgan ip=203.0.113.78 result=failure service=vpn
+2026-12-18T11:21:24Z user=ben.okafor ip=203.0.113.78 result=failure service=vpn
+2026-12-18T11:22:02Z user=carla.diaz ip=203.0.113.78 result=failure service=vpn
+2026-12-18T11:22:40Z user=david.kim ip=203.0.113.78 result=failure service=vpn
+2026-12-18T11:23:18Z user=emma.wilson ip=203.0.113.78 result=failure service=vpn
+2026-12-18T11:23:56Z user=emma.wilson ip=203.0.113.78 result=failure service=vpn
+2026-12-18T11:24:37Z user=frank.haddad ip=203.0.113.78 result=failure service=vpn
+2026-12-18T11:25:15Z user=grace.liu ip=203.0.113.78 result=failure service=vpn
+2026-12-18T11:25:53Z user=henry.ford ip=203.0.113.78 result=failure service=vpn
+2026-12-18T11:26:31Z user=irene.petrova ip=203.0.113.78 result=failure service=vpn
+2026-12-18T11:27:09Z user=irene.petrova ip=203.0.113.78 result=failure service=vpn
+2026-12-18T11:27:50Z user=james.owen ip=203.0.113.78 result=failure service=vpn
+2026-12-18T11:28:28Z user=kira.tanaka ip=203.0.113.78 result=failure service=vpn
+2026-12-18T11:29:06Z user=liam.murphy ip=203.0.113.78 result=failure service=vpn
+2026-12-18T12:15:29Z user=irene.petrova ip=192.0.2.44 result=success service=vpn
+2026-12-18T12:57:08Z user=james.owen ip=198.51.100.73 result=success service=ssh
+2026-12-18T13:22:46Z user=kira.tanaka ip=192.0.2.52 result=success service=web
+2026-12-18T13:59:31Z user=liam.murphy ip=198.51.100.84 result=failure service=vpn
+2026-12-18T14:02:10Z user=r.patel ip=203.0.113.45 result=failure service=ssh
+2026-12-18T14:02:31Z user=r.patel ip=203.0.113.45 result=failure service=ssh
+2026-12-18T14:02:52Z user=r.patel ip=203.0.113.45 result=failure service=ssh
+2026-12-18T14:03:13Z user=r.patel ip=203.0.113.45 result=failure service=ssh
+2026-12-18T14:03:34Z user=r.patel ip=203.0.113.45 result=failure service=ssh
+2026-12-18T14:03:55Z user=r.patel ip=203.0.113.45 result=failure service=ssh
+2026-12-18T14:04:16Z user=r.patel ip=203.0.113.45 result=failure service=ssh
+2026-12-18T14:04:37Z user=r.patel ip=203.0.113.45 result=failure service=ssh
+2026-12-18T14:04:58Z user=r.patel ip=203.0.113.45 result=failure service=ssh
+2026-12-18T14:05:19Z user=r.patel ip=203.0.113.45 result=failure service=ssh
+2026-12-18T14:05:40Z user=r.patel ip=203.0.113.45 result=failure service=ssh
+2026-12-18T14:06:01Z user=r.patel ip=203.0.113.45 result=failure service=ssh
+2026-12-18T14:06:22Z user=r.patel ip=203.0.113.45 result=failure service=ssh
+2026-12-18T14:06:43Z user=r.patel ip=203.0.113.45 result=failure service=ssh
+2026-12-18T14:07:04Z user=r.patel ip=203.0.113.45 result=failure service=ssh
+2026-12-18T14:07:25Z user=r.patel ip=203.0.113.45 result=failure service=ssh
+2026-12-18T14:07:46Z user=r.patel ip=203.0.113.45 result=failure service=ssh
+2026-12-18T14:08:07Z user=r.patel ip=203.0.113.45 result=failure service=ssh
+2026-12-18T14:20:17Z user=mia.rossi ip=192.0.2.63 result=success service=ssh
+2026-12-18T15:04:52Z user=noah.brown ip=198.51.100.91 result=success service=web
+2026-12-18T15:47:26Z user=olivia.chen ip=192.0.2.71 result=success service=vpn
+2026-12-18T16:18:39Z user=peter.novak ip=198.51.100.102 result=success service=ssh
+2026-12-18T16:55:14Z user=quinn.adams ip=192.0.2.80 result=failure service=web
+2026-12-18T16:55:48Z user=quinn.adams ip=192.0.2.80 result=success service=web
+2026-12-18T17:31:03Z user=rosa.mendez ip=198.51.100.113 result=success service=vpn
+2026-12-18T18:09:57Z user=samir.shah ip=192.0.2.88 result=success service=ssh
+2026-12-19T02:41:12Z user=s.nguyen ip=203.0.113.120 result=failure service=ssh
+2026-12-19T02:42:15Z user=s.nguyen ip=203.0.113.120 result=failure service=ssh
+2026-12-19T02:43:18Z user=s.nguyen ip=203.0.113.120 result=failure service=ssh
+2026-12-19T02:44:21Z user=s.nguyen ip=203.0.113.120 result=failure service=ssh
+2026-12-19T02:45:24Z user=s.nguyen ip=203.0.113.120 result=failure service=ssh
+2026-12-19T02:46:27Z user=s.nguyen ip=203.0.113.120 result=failure service=ssh
+2026-12-19T02:47:30Z user=s.nguyen ip=203.0.113.120 result=failure service=ssh
+2026-12-19T02:49:03Z user=s.nguyen ip=203.0.113.120 result=success service=ssh

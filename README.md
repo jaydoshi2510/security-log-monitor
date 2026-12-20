@@ -1,8 +1,8 @@
 # Security Log Monitor
 
 A Python command-line tool that reads an authentication log and flags four
-classic credential-attack patterns — **brute force**, **password spraying**,
-**success after many failures**, and **off-hours successful logins** — with
+classic credential-attack patterns, **brute force**, **password spraying**,
+**success after many failures**, and **off-hours successful logins**, with
 severity, evidence counts, and first/last-seen times for every alert.
 
 > **Honest framing:** this is a portfolio/learning project built to
@@ -19,7 +19,7 @@ Failed logins are noise until they form a pattern. One user mistyping a
 password twice is normal; eighteen failures against one account in six
 minutes, one source IP failing against twelve different accounts, or a
 successful login at 02:49 right after seven failures are each a different
-kind of signal — and each needs a different detection rule, because
+kind of signal, and each needs a different detection rule, because
 attackers deliberately shape their traffic to stay under simple thresholds
 (password spraying exists specifically to avoid per-account lockouts).
 This tool implements those four rules transparently, with configurable
@@ -32,7 +32,7 @@ thresholds, so the reasoning behind every alert is visible in the output.
   successful logins
 - **Sliding time windows** (two-pointer scan) instead of fixed clock
   buckets, so a burst split across an hour boundary is still caught
-- **Configurable thresholds and windows** via CLI flags — detection tuning
+- **Configurable thresholds and windows** via CLI flags, detection tuning
   is explicit, not hard-coded
 - **Alert report** with severity (high/medium/low), evidence count,
   first/last seen, source IP, user, and rule-specific details (e.g. the
@@ -45,7 +45,7 @@ thresholds, so the reasoning behind every alert is visible in the output.
 - **stdin support** (`-` or omit the path)
 - **Robust parsing**: malformed lines are counted and skipped, never fatal;
   comments and blank lines are ignored; extra fields are tolerated
-- **Python 3.10+ standard library only** — no dependencies to install
+- **Python 3.10+ standard library only**, no dependencies to install
 
 ## Detection rules
 
@@ -60,7 +60,7 @@ Why spraying needs its own rule: a brute-force rule keyed on
 (user, IP) never fires during a spray, because each account only sees one
 or two failures. The spray detector therefore scores a window by
 *distinct users* from one IP and ignores users with many failures in the
-window — depth is brute force, breadth is spraying. A test pins this down:
+window, depth is brute force, breadth is spraying. A test pins this down:
 ten users with six failures each does **not** trigger the spray rule.
 
 ## Tech stack
@@ -194,7 +194,7 @@ security-log-monitor/
 ## What this demonstrates
 
 - Translating security concepts (brute force vs. password spraying vs.
-  success-after-failures) into precise, testable detection logic —
+  success-after-failures) into precise, testable detection logic -
   including *why* a per-account rule cannot catch spraying
 - Sliding-window analysis over time-sorted events with deterministic
   alert output
@@ -206,7 +206,7 @@ security-log-monitor/
   (e.g. failures spread too thin over time must **not** alert)
 
 It does not demonstrate production SIEM/SOC work, log ingestion at scale,
-or incident response — those need real infrastructure and data this
+or incident response, those need real infrastructure and data this
 learning project intentionally does not use.
 
 ## Limitations and future improvements
@@ -222,11 +222,11 @@ learning project intentionally does not use.
 - **Batch, not streaming.** The whole file is parsed and sorted in memory;
   a tail/follow mode with incremental window state would suit live logs.
 - **No enrichment or response.** No GeoIP/reputation lookups, no
-  impossible-travel check, no alerting integrations (email/webhook) —
+  impossible-travel check, no alerting integrations (email/webhook) -
   the JSON output is the hand-off point for those.
 - **Severity is rule-based**, not risk-scored across combined signals
   (e.g. off-hours + spray source + success should compound).
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Copyright © 2026 Jay Doshi.
+MIT, see [LICENSE](LICENSE). Copyright © 2026 Jay Doshi.

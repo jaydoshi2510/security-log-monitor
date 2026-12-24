@@ -124,5 +124,48 @@ class TestCliBehaviour(unittest.TestCase):
         self.assertEqual(payload["summary"]["parsed_events"], 3)
 
 
+class TestAllowlist(unittest.TestCase):
+    def test_allow_ip_suppresses_matching_alerts(self):
+        # The spray source in the sample log.
+        code, output = run_cli(
+            [str(SAMPLE), "--json", "--allow-ip", "203.0.113.78"])
+        payload = json.loads(output)
+        self.assertEqual(payload["summary"]["alerts_total"], 3)
+        self.assertEqual(payload["summary"]["suppressed_alerts"], 1)
+        self.assertNotIn("password_spraying",
+                         {a["rule"] for a in payload["alerts"]})
+
+    def test_allow_user_suppresses_off_hours_and_success_alerts(self):
+        code, output = run_cli(
+            [str(SAMPLE), "--allow-user", "s.nguyen"])
+        self.assertIn("Suppressed:          2 alert(s)", output)
+        self.assertIn("Alerts:             2", output)
+
+    def test_allow_user_does_not_suppress_spray(self):
+        # Spray alerts have no single user, so a user allowlist entry
+        # for one targeted account must not hide the whole spray.
+        code, output = run_cli(
+            [str(SAMPLE), "--json", "--allow-user", "alice.morgan"])
+        payload = json.loads(output)
+        self.assertEqual(payload["summary"]["suppressed_alerts"], 0)
+        self.assertIn("password_spraying",
+                      {a["rule"] for a in payload["alerts"]})
+
+    def test_invalid_allow_ip_exits_2(self):
+        code, _ = run_cli(["-", "--allow-ip", "not-an-ip"],
+                          stdin_text=CLEAN_LOG)
+        self.assertEqual(code, 2)
+
+    def test_allowlist_can_clear_exit_code(self):
+        night_only = (
+            "2026-12-19T02:49:03Z user=oncall.admin "
+            "ip=198.51.100.10 result=success service=ssh\n"
+        )
+        code, _ = run_cli(["-", "--fail-on", "medium",
+                           "--allow-user", "oncall.admin"],
+                          stdin_text=night_only)
+        self.assertEqual(code, 0)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -37,6 +37,10 @@ thresholds, so the reasoning behind every alert is visible in the output.
 - **Alert report** with severity (high/medium/low), evidence count,
   first/last seen, source IP, user, and rule-specific details (e.g. the
   full list of users targeted by a spray)
+- **Allowlist suppression** with repeatable `--allow-ip` and
+  `--allow-user` flags, for known admin hosts and on-call users who
+  work nights. Suppressed alerts are counted in the summary, never
+  silently dropped, and a user entry cannot hide a multi-user spray
 - **Summary statistics**: events parsed, successes/failures, malformed
   lines, unique users/IPs, time range, alerts by severity
 - **`--json` output** for piping into other tools
@@ -54,7 +58,7 @@ thresholds, so the reasoning behind every alert is visible in the output.
 | `brute_force` | Failures for one (user, source IP) pair in a sliding window | ≥ 8 failures in 10 min | Medium; **high** at ≥ 2× threshold |
 | `password_spraying` | One source IP failing against many distinct users, few tries each (≤ 3 per user) | ≥ 8 distinct users in 15 min | Medium; **high** at ≥ threshold + 4 users |
 | `success_after_many_failures` | A success preceded by many failures for the same (user, IP) | ≥ 5 failures in prior 30 min | **High** (guessing may have worked) |
-| `off_hours_login` | Successful login outside business hours (UTC) | Outside 06:00–22:00 UTC | Medium |
+| `off_hours_login` | Successful login outside business hours (UTC) | Outside 06:00-22:00 UTC | Medium |
 
 Why spraying needs its own rule: a brute-force rule keyed on
 (user, IP) never fires during a spray, because each account only sees one
@@ -140,6 +144,10 @@ python3 -m security_log_monitor samples/sample_auth.log \
     --spray-threshold-users 6 \
     --business-start-hour 7 --business-end-hour 19
 
+# Suppress alerts for a known on-call user or admin jump host
+python3 -m security_log_monitor samples/sample_auth.log \
+    --allow-user s.nguyen --allow-ip 203.0.113.78
+
 # Report only, never fail the calling script
 python3 -m security_log_monitor samples/sample_auth.log --fail-on never
 
@@ -161,13 +169,13 @@ to be UTC. Lines starting with `#` are comments.
 
 ## Tests
 
-48 unit tests (parser edge cases, every detector including
+53 unit tests (parser edge cases, every detector including
 below-threshold and spread-out-over-time negatives, and CLI behaviour
 including JSON output and exit codes):
 
 ```bash
 python3 -m unittest discover -s tests -v
-# Ran 48 tests in 0.014s
+# Ran 53 tests in 0.021s
 # OK
 ```
 
@@ -216,8 +224,9 @@ learning project intentionally does not use.
   would be the first extension.
 - **No baselining.** Thresholds are fixed numbers, not learned from each
   user's normal behaviour, so a legitimate admin working nights would
-  alert every night. Per-user baselines and allowlists are the standard
-  next step.
+  alert every night. Per-user baselines are the standard next step. A simple
+  `--allow-ip` / `--allow-user` allowlist is included, but it is a
+  blunt on/off switch, not a learned baseline.
 - **Business hours are UTC-only**, not per-user local time.
 - **Batch, not streaming.** The whole file is parsed and sorted in memory;
   a tail/follow mode with incremental window state would suit live logs.

@@ -14,6 +14,7 @@ That makes the tool usable as a simple check in scripts or CI.
 from __future__ import annotations
 
 import argparse
+import ipaddress
 import json
 import sys
 from collections import Counter
@@ -65,10 +66,32 @@ def build_parser() -> argparse.ArgumentParser:
                         help="business hours start, UTC hour (default: 6)")
     parser.add_argument("--business-end-hour", type=int, default=22,
                         help="business hours end, UTC hour (default: 22)")
+    parser.add_argument("--allow-ip", action="append", default=[],
+                        metavar="IP",
+                        help="suppress alerts from this source IP, for "
+                        "example a known admin jump host; repeatable")
+    parser.add_argument("--allow-user", action="append", default=[],
+                        metavar="USER",
+                        help="suppress alerts for this user, for example "
+                        "an on-call admin who works nights; repeatable. "
+                        "Multi-user spray alerts are not suppressed by "
+                        "user, only by --allow-ip")
     return parser
 
 
-def summarize(result: ParseResult, alerts: list[Alert]) -> dict:
+def apply_allowlist(alerts: list[Alert], allow_ips: set[str],
+                    allow_users: set[str]) -> tuple[list[Alert], int]:
+    """Split alerts into (kept, suppressed_count) using the allowlist."""
+    kept = [
+        alert for alert in alerts
+        if alert.ip not in allow_ips
+        and not (alert.user and alert.user in allow_users)
+    ]
+    return kept, len(alerts) - len(kept)
+
+
+def summarize(result: ParseResult, alerts: list[Alert],
+              suppressed_alerts: int = 0) -> dict:
     events = result.events
     by_severity = Counter(alert.severity for alert in alerts)
     summary = {
@@ -82,6 +105,7 @@ def summarize(result: ParseResult, alerts: list[Alert]) -> dict:
         "first_event": None,
         "last_event": None,
         "alerts_total": len(alerts),
+        "suppressed_alerts": suppressed_alerts,
         "alerts_by_severity": {
             severity: by_severity.get(severity, 0)
             for severity in ("high", "medium", "low")
@@ -120,6 +144,13 @@ def render_text(summary: dict, alerts: list[Alert]) -> str:
         f"Alerts:             {summary['alerts_total']} "
         f"({counts['high']} high, {counts['medium']} medium, "
         f"{counts['low']} low)",
+    ]
+    if summary.get("suppressed_alerts"):
+        lines.append(
+            f"Suppressed:          {summary['suppressed_alerts']} "
+            "alert(s) matched the allowlist"
+        )
+    lines += [
         "",
         "Alerts",
         "-" * 6,
@@ -160,9 +191,11 @@ def main(
     )
     try:
         config.validate()
+        allow_ips = {str(ipaddress.ip_address(ip)) for ip in args.allow_ip}
     except ValueError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
+    allow_users = set(args.allow_user)
 
     try:
         if args.logfile == "-":
@@ -175,8 +208,10 @@ def main(
         print(f"error: cannot read log file: {exc}", file=sys.stderr)
         return 2
 
-    alerts = detect_all(result.events, config)
-    summary = summarize(result, alerts)
+    alerts, suppressed = apply_allowlist(
+        detect_all(result.events, config), allow_ips, allow_users
+    )
+    summary = summarize(result, alerts, suppressed_alerts=suppressed)
 
     if args.json:
         payload = {
